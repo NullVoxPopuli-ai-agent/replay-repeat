@@ -99,6 +99,11 @@ main {
   width: 100%;
   height: 100%;
 
+  /* A transform flips on the GPU, with no new layout or paint of the video */
+  [data-mirrored] > & {
+    transform: scaleX(-1);
+  }
+
   iframe {
     display: block;
     width: 100%;

@@ -16,5 +16,6 @@ export default class ApplicationRoute extends Route {
     [PARAMS.loopEnd]: { refreshModel: false },
     [PARAMS.loop]: { refreshModel: false },
     [PARAMS.speed]: { refreshModel: false },
+    [PARAMS.mirror]: { refreshModel: false },
   };
 }

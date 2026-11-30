@@ -657,6 +657,35 @@ module("Application | replay", function (hooks) {
     assert.strictEqual(video().volume, 0.3);
   });
 
+  test("the mirror flips the video, and not the controls", async function (assert) {
+    await loadTheTestVideo();
+    assert.dom("video").hasStyle({ transform: "none" });
+
+    await click("[data-test-mirror]");
+
+    assert.dom("[data-test-mirror]").hasAria("pressed", "true");
+    assert.dom("video").hasStyle({ transform: "matrix(-1, 0, 0, 1, 0, 0)" });
+    assert.dom("[data-test-controls]").hasStyle({ transform: "none" });
+    assert.deepEqual(queryParams(), { mirror: "1" }, "the mirror is in the URL");
+
+    await triggerKeyEvent("[data-test-replay]", "keydown", "H");
+    assert.dom("[data-test-mirror]").hasAria("pressed", "false", "H toggles it");
+    assert.dom("video").hasStyle({ transform: "none" });
+    assert.deepEqual(queryParams(), {});
+  });
+
+  test("the URL sets the mirror", async function (assert) {
+    await visit("/?mirror=1");
+    await clickTab("File on disk");
+    await triggerEvent(".nvp__file-drop input[type=file]", "change", {
+      files: [await theTestVideo()],
+    });
+    await waitFor("[data-test-duration]");
+
+    assert.dom("[data-test-mirror]").hasAria("pressed", "true");
+    assert.dom("video").hasStyle({ transform: "matrix(-1, 0, 0, 1, 0, 0)" });
+  });
+
   test("theatre mode puts the controls over the video", async function (assert) {
     await loadTheTestVideo();
     assert.dom("[data-test-player]").doesNotHaveAttribute("data-overlay");
