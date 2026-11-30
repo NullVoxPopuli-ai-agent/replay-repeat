@@ -30,8 +30,8 @@ importers:
         specifier: ~7.4.0
         version: 7.4.0(@glimmer/component@2.2.1)
       nvp.ui:
-        specifier: ^0.12.0
-        version: 0.12.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1))
+        specifier: ^0.14.0
+        version: 0.14.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1))
       reactiveweb:
         specifier: ^1.9.4
         version: 1.9.4(@babel/core@7.29.13)(@ember/test-waiters@4.1.2)(@glimmer/component@2.2.1)(@glint/template@1.11.1)
@@ -3796,8 +3796,8 @@ packages:
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
     deprecated: This package is no longer supported.
 
-  nvp.ui@0.12.0:
-    resolution: {integrity: sha512-s7h9QPc/qv0WUcnsM3VItvP9ENQSa8ClgGqamNb/lZwCQGaT4JF83nLi7gzFgRSDblNMwUZKfgk24jQ3Aj2nHQ==}
+  nvp.ui@0.14.0:
+    resolution: {integrity: sha512-sWu0OFeP0WPnR9FStYF2Q7MrYJDuT6UbvNtvwxoUiYcl1Jb2fhmb90Awkh2zdKMpd8hWreDUEhAEfjsyYsH11A==}
 
   nwsapi@2.2.28:
     resolution: {integrity: sha512-IlVB7OS7qrOsVYlpnFIkETjMwT9jwvmocJmmM+GZU/PAB3uGi9Ezd7vcWhWBUnSc0ya4ppmQITOyP1ez9gg8cg==}
@@ -6244,7 +6244,7 @@ snapshots:
       eslint-import-resolver-typescript: 4.4.5(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0)
       eslint-plugin-decorator-position: 6.1.1(@babel/eslint-parser@8.0.7(@babel/core@7.29.13)(eslint@10.14.0))(eslint@10.14.0)
       eslint-plugin-ember: 13.9.1(@babel/eslint-parser@8.0.7(@babel/core@7.29.13)(eslint@10.14.0))(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(@typescript/typescript6@6.0.2)(eslint@10.14.0)
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint-import-resolver-typescript@4.4.5)(eslint@10.14.0)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint-import-resolver-typescript@4.4.5(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0)
       eslint-plugin-json: 4.0.1
       eslint-plugin-n: 18.5.0(@typescript/typescript6@6.0.2)(eslint@10.14.0)
       eslint-plugin-simple-import-sort: 13.0.0(eslint@10.14.0)
@@ -8033,7 +8033,7 @@ snapshots:
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint-import-resolver-typescript@4.4.5)(eslint@10.14.0)
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint-import-resolver-typescript@4.4.5(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -8094,7 +8094,7 @@ snapshots:
       eslint: 10.14.0
       eslint-compat-utils: 0.5.1(eslint@10.14.0)
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint-import-resolver-typescript@4.4.5)(eslint@10.14.0):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint-import-resolver-typescript@4.4.5(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.72.1(@typescript/typescript6@6.0.2)(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0))(eslint@10.14.0):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.0
@@ -9286,7 +9286,7 @@ snapshots:
       gauge: 4.0.4
       set-blocking: 2.0.0
 
-  nvp.ui@0.12.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1)):
+  nvp.ui@0.14.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1)):
     dependencies:
       '@ember/test-helpers': 5.8.0(@babel/core@7.29.13)
       '@ember/test-waiters': 4.1.2

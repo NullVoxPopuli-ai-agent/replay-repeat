@@ -674,6 +674,29 @@ module("Application | replay", function (hooks) {
     assert.deepEqual(queryParams(), {});
   });
 
+  test("the buttons with only an icon have a hint with their key", async function (assert) {
+    await loadTheTestVideo();
+
+    const hints = findAll("[data-test-controls] .nvp__button__tooltip").map((tooltip) =>
+      tooltip.textContent?.trim(),
+    );
+
+    assert.deepEqual(hints, [
+      "Slower (<)",
+      "Faster (>)",
+      "Mute (M)",
+      "Mirror the video left to right (H)",
+      "Theatre mode (T)",
+      "Full screen (F)",
+    ]);
+
+    const mirror = find("[data-test-mirror]");
+
+    assert
+      .dom(`#${mirror?.getAttribute("aria-describedby") ?? "none"}`)
+      .hasText("Mirror the video left to right (H)", "the hint describes its button");
+  });
+
   test("the URL sets the mirror", async function (assert) {
     await visit("/?mirror=1");
     await clickTab("File on disk");

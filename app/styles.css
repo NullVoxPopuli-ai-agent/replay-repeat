@@ -196,6 +196,12 @@ body:has(.replay[data-theatre]) {
     opacity: 0;
     pointer-events: none;
   }
+
+  /* Tooltips are in the top layer, so the opacity of the controls does not reach them */
+  .replay__controls .nvp__button__tooltip {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .replay__status {

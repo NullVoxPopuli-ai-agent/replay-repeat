@@ -825,6 +825,7 @@ export class Replay extends Component<Signature> {
                 <div role="group" aria-label="Speed" class="replay__speed">
                   <Button
                     aria-label="Slower"
+                    @tooltip="Slower (<)"
                     @disabled={{unless this.canSlowDown "Already the slowest speed"}}
                     @onClick={{this.slower}}
                     data-test-slower
@@ -832,6 +833,7 @@ export class Replay extends Component<Signature> {
                   <span class="replay__rate" data-test-rate>{{formatRate this.rate}}</span>
                   <Button
                     aria-label="Faster"
+                    @tooltip="Faster (>)"
                     @disabled={{unless this.canSpeedUp "Already the fastest speed"}}
                     @onClick={{this.faster}}
                     data-test-faster
@@ -849,12 +851,14 @@ export class Replay extends Component<Signature> {
                 <Button @onClick={{this.markEnd}}>Set end here</Button>
                 <Button
                   aria-label="Undo"
+                  @tooltip="Undo a marker move (Ctrl or ⌘ + Z)"
                   @disabled={{unless this.markers.canUndo "No marker move to undo"}}
                   @onClick={{this.undo}}
                   data-test-undo
                 ><Undo aria-hidden="true" /></Button>
                 <Button
                   aria-label="Redo"
+                  @tooltip="Redo a marker move (Ctrl or ⌘ + Shift + Z)"
                   @disabled={{unless this.markers.canRedo "No marker move to redo"}}
                   @onClick={{this.redo}}
                   data-test-redo
@@ -865,6 +869,7 @@ export class Replay extends Component<Signature> {
               <div role="group" aria-label="View" class="replay__view">
                 <Button
                   aria-label={{if this.muted "Unmute" "Mute"}}
+                  @tooltip={{if this.muted "Unmute (M)" "Mute (M)"}}
                   @onClick={{this.toggleMute}}
                   data-test-mute
                 >
@@ -889,16 +894,19 @@ export class Replay extends Component<Signature> {
                   @pressed={{this.mirrored}}
                   @onClick={{this.toggleMirror}}
                   aria-label="Mirror"
+                  @tooltip="Mirror the video left to right (H)"
                   data-test-mirror
                 ><FlipHorizontal aria-hidden="true" /></ToggleButton>
                 <ToggleButton
                   @pressed={{this.theatre}}
                   @onClick={{this.toggleTheatre}}
                   aria-label="Theatre mode"
+                  @tooltip="Theatre mode (T)"
                   data-test-theatre
                 ><TheatreIcon aria-hidden="true" /></ToggleButton>
                 <Button
                   aria-label={{if this.fullscreen "Exit full screen" "Full screen"}}
+                  @tooltip={{if this.fullscreen "Exit full screen (F)" "Full screen (F)"}}
                   @onClick={{this.toggleFullscreen}}
                   data-test-fullscreen
                 >
