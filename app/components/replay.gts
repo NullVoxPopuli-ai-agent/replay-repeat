@@ -6,10 +6,8 @@ import { htmlSafe } from "@ember/template";
 
 import { modifier } from "ember-modifier";
 import { castToBoolean } from "ember-primitives/qp";
-import { RangeSlider } from "nvp.ui";
+import { Button, RangeSlider, ToggleButton } from "nvp.ui";
 
-import { Button } from "#pr-nvp.ui-128/button.gts";
-import { ToggleButton } from "#pr-nvp.ui-128/toggle-button.gts";
 import { History } from "#utils/history.ts";
 import { formatSeconds, PARAMS, secondsOf } from "#utils/params.ts";
 import { formatTime } from "#utils/time.ts";
