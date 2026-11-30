@@ -43,7 +43,7 @@
     "ember-modifier": "^4.3.0",
     "ember-primitives": "^0.64.1",
     "ember-source": "~7.4.0",
-    "nvp.ui": "^0.13.0",
+    "nvp.ui": "^0.14.0",
     "reactiveweb": "^1.9.4"
   },
   "devDependencies": {
