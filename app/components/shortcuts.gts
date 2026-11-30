@@ -37,6 +37,10 @@ export const Shortcuts: TOC<object> = <template>
         <dd>Mute or unmute</dd>
       </div>
       <div>
+        <dt><kbd>H</kbd></dt>
+        <dd>Mirror the video left to right</dd>
+      </div>
+      <div>
         <dt><kbd>T</kbd></dt>
         <dd>Theatre mode on or off (<kbd>Esc</kbd> leaves)</dd>
       </div>

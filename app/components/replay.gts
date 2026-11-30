@@ -11,6 +11,7 @@ import { Button, RangeSlider, ToggleButton } from "nvp.ui";
 import { History } from "#utils/history.ts";
 import { formatSeconds, PARAMS, secondsOf } from "#utils/params.ts";
 import { formatTime } from "#utils/time.ts";
+import FlipHorizontal from "~icons/mdi/flip-horizontal";
 import Fullscreen from "~icons/mdi/fullscreen";
 import FullscreenExit from "~icons/mdi/fullscreen-exit";
 import Minus from "~icons/mdi/minus";
@@ -185,6 +186,17 @@ export class Replay extends Component<Signature> {
   get looping() {
     return castToBoolean(this.urlState.param(PARAMS.loop));
   }
+
+  /**
+   * A mirrored video shows left as right, as a dancer sees a teacher in a mirror.
+   */
+  get mirrored() {
+    return castToBoolean(this.urlState.param(PARAMS.mirror));
+  }
+
+  toggleMirror = () => {
+    this.urlState.update({ [PARAMS.mirror]: this.mirrored ? null : "1" });
+  };
 
   get chosenStart() {
     return this.draft?.start ?? secondsOf(this.urlState.param(PARAMS.loopStart)) ?? 0;
@@ -604,6 +616,11 @@ export class Replay extends Component<Signature> {
         this.toggleMute();
 
         break;
+      case "h":
+      case "H":
+        this.toggleMirror();
+
+        break;
       case "t":
       case "T":
         this.toggleTheatre();
@@ -717,7 +734,7 @@ export class Replay extends Component<Signature> {
         {{on "pointermove" this.activity}}
         {{on "pointerdown" this.activity}}
       >
-        <div class="replay__stage">
+        <div class="replay__stage" data-mirrored={{this.mirrored}} data-test-stage>
           {{#if this.file}}
             <VideoFile @file={{this.file}} @onReady={{this.ready}} />
           {{else if this.youTubeId}}
@@ -868,6 +885,12 @@ export class Replay extends Component<Signature> {
                   data-test-volume
                   {{on "input" this.changeVolume}}
                 />
+                <ToggleButton
+                  @pressed={{this.mirrored}}
+                  @onClick={{this.toggleMirror}}
+                  aria-label="Mirror"
+                  data-test-mirror
+                ><FlipHorizontal aria-hidden="true" /></ToggleButton>
                 <ToggleButton
                   @pressed={{this.theatre}}
                   @onClick={{this.toggleTheatre}}
