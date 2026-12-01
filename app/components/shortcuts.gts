@@ -1,7 +1,7 @@
 import type { TOC } from "@ember/component/template-only";
 
 export const Shortcuts: TOC<object> = <template>
-  <section class="shortcuts surface" aria-labelledby="shortcuts-title">
+  <section class="shortcuts" aria-labelledby="shortcuts-title">
     <h2 id="shortcuts-title">Keys</h2>
     <dl>
       <div>
