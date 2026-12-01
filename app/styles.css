@@ -593,24 +593,27 @@ body:has(.replay[data-theatre]) {
   gap: var(--gap-4);
   margin-block-start: calc(var(--gap-4) * 2);
 
+  /* The list fits the width of this section, also beside the sections column */
+  container-type: inline-size;
+
   h2 {
     margin: 0;
     font-size: 1.125rem;
   }
 
+  /**
+   * One row for each key: the keys, then what they do.
+   * The rows are one grid, so each key column is as wide as its longest keys.
+   */
   dl {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: var(--gap-3);
+    grid-template-columns: max-content 1fr;
+    gap: var(--gap-2) var(--gap-3);
+    align-items: baseline;
     margin: 0;
 
     div {
-      display: grid;
-      align-content: start;
-      gap: var(--gap-2);
-      padding: var(--padding-3) var(--padding-4);
-      border-radius: var(--radius);
-      background: color-mix(in oklab, var(--color-text) 5%, transparent);
+      display: contents;
     }
 
     dt {
@@ -624,12 +627,43 @@ body:has(.replay[data-theatre]) {
       margin: 0;
       color: color-mix(in oklab, var(--color-text) 80%, transparent);
     }
+
+    /* Smaller keys, so a row is about as tall as its words */
+    kbd {
+      font-size: 0.8em;
+      line-height: 1.4;
+    }
   }
 
   p {
     margin: 0;
     font-size: 0.9rem;
     color: color-mix(in oklab, var(--color-text) 75%, transparent);
+  }
+
+  /* Two columns of keys, read left to right */
+  @container (width >= 52rem) {
+    dl {
+      grid-template-columns: max-content 1fr max-content 1fr;
+    }
+
+    div:nth-child(even) dt {
+      margin-inline-start: calc(var(--gap-4) * 2);
+    }
+  }
+
+  /* No room for a key column: the keys and the words wrap as one line */
+  @container (width < 30rem) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+
+    dl div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--gap) var(--gap-3);
+    }
   }
 }
 
@@ -956,13 +990,5 @@ kbd {
 
   .shortcuts {
     gap: var(--gap-3);
-
-    dl {
-      gap: var(--gap-2);
-
-      div {
-        padding: var(--padding-2) var(--padding-3);
-      }
-    }
   }
 }
