@@ -123,17 +123,23 @@ module("Application | replay", function (hooks) {
     assert.dom("[data-test-welcome]").doesNotExist();
   });
 
-  test("the welcome links to an example with its loop and speed", async function (assert) {
+  test("the welcome links to an example with its loop, speed, and sections", async function (assert) {
     await visit("/");
     assert.dom("[data-test-sample]").hasText("Practice Mama Stew");
     await click("[data-test-sample]");
 
     assert.deepEqual(queryParams(), {
       youtube_video_id: "DSxqCKv28xo",
-      loop_start: "77.6",
-      loop_end: "134.2",
+      loop_start: "74.8",
+      loop_end: "135.8",
       loop: "1",
       speed: "1.25",
+      sections:
+        "0-11.4:Intro,10.2-22.7:Kicks,22.1-30.4:Mambo Step,29.5-36.5:Squat Charleston," +
+        "33.2-45.9:Boogy Backs & Forwards,44.3-52.5:Rocking and Turns," +
+        "51.7-60.1:Fall off the logs,57.6-60.6:Exit," +
+        "74.8-135.8:Full Routine%2C both angles%2C slower," +
+        "74.8-135.8@1.25:Full Routine%2C both angles%2C normal speed",
     });
     assert.dom("[data-test-youtube]").exists();
     assert.dom("[data-test-welcome]").doesNotExist();

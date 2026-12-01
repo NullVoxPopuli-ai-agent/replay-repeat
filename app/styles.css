@@ -525,6 +525,7 @@ body:has(.replay[data-theatre]) {
 
 .sections__name {
   font-weight: 600;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
