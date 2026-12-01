@@ -478,6 +478,17 @@ export class Replay extends Component<Signature> {
     return parseSections(this.urlState.param(PARAMS.sections));
   }
 
+  /**
+   * Hidden sections give the video the whole width on a wide screen.
+   */
+  get sectionsHidden() {
+    return castToBoolean(this.urlState.param(PARAMS.hideSections));
+  }
+
+  toggleSections = () => {
+    this.urlState.update({ [PARAMS.hideSections]: this.sectionsHidden ? null : "1" });
+  };
+
   writeSections(sections: Section[]) {
     this.urlState.update({ [PARAMS.sections]: formatSections(sections) });
   }
@@ -990,15 +1001,25 @@ export class Replay extends Component<Signature> {
       </div>
 
       {{#if this.player}}
-        <Sections
-          @sections={{this.sections}}
-          @start={{this.loopStart}}
-          @end={{this.loopEnd}}
-          @speed={{this.rate}}
-          @onSave={{this.saveSection}}
-          @onUse={{this.useSection}}
-          @onRemove={{this.removeSection}}
-        />
+        {{#if this.sectionsHidden}}
+          <div class="replay__show-sections">
+            <Button @onClick={{this.toggleSections}} data-test-show-sections>
+              Show sections
+              {{#if this.sections.length}}({{this.sections.length}}){{/if}}
+            </Button>
+          </div>
+        {{else}}
+          <Sections
+            @sections={{this.sections}}
+            @start={{this.loopStart}}
+            @end={{this.loopEnd}}
+            @speed={{this.rate}}
+            @onSave={{this.saveSection}}
+            @onUse={{this.useSection}}
+            @onRemove={{this.removeSection}}
+            @onHide={{this.toggleSections}}
+          />
+        {{/if}}
       {{/if}}
     </section>
   </template>

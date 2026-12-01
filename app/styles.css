@@ -468,6 +468,19 @@ body:has(.replay[data-theatre]) {
   }
 }
 
+.sections__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+}
+
+/* In place of the sections, under the player and before the keys */
+.replay__show-sections {
+  display: flex;
+  justify-content: end;
+}
+
 .sections__form {
   display: flex;
   flex-wrap: wrap;

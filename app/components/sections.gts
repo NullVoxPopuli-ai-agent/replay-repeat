@@ -21,6 +21,7 @@ interface Signature {
     onSave: (name: string) => void;
     onUse: (section: Section) => void;
     onRemove: (section: Section) => void;
+    onHide: () => void;
   };
 }
 
@@ -46,7 +47,10 @@ const range = (section: Section) =>
 
 export const Sections: TOC<Signature> = <template>
   <section class="sections surface" aria-labelledby="sections-title" data-test-sections>
-    <h2 id="sections-title">Sections</h2>
+    <div class="sections__heading">
+      <h2 id="sections-title">Sections</h2>
+      <Button @variant="bare" @onClick={{@onHide}} data-test-hide-sections>Hide</Button>
+    </div>
 
     <form class="sections__form" {{on "submit" (fn save @onSave)}}>
       <label class="source__field">

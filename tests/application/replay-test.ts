@@ -636,14 +636,32 @@ module("Application | replay", function (hooks) {
     assert.dom("[data-test-section]").doesNotExist();
   });
 
-  test("a new video clears the sections", async function (assert) {
+  test("the sections hide and show, and the URL keeps that", async function (assert) {
     await loadTheTestVideo();
-    await visit("/?sections=1-2%3AOne");
+    await visit("/?sections=1-2%3AOne%2C3-4%3ATwo");
+
+    await click("[data-test-hide-sections]");
+    assert.dom("[data-test-sections]").doesNotExist();
+    assert.dom("[data-test-show-sections]").hasText("Show sections (2)");
+    assert.deepEqual(queryParams(), { sections: "1-2:One,3-4:Two", hide_sections: "1" });
+
+    await click("[data-test-show-sections]");
+    assert.dom("[data-test-section]").exists({ count: 2 });
+    assert.deepEqual(queryParams(), { sections: "1-2:One,3-4:Two" });
+
+    await visit("/?hide_sections=1");
+    assert.dom("[data-test-sections]").doesNotExist("the URL hides the sections");
+    assert.dom("[data-test-show-sections]").hasText("Show sections");
+  });
+
+  test("a new video clears the sections, and keeps them hidden", async function (assert) {
+    await loadTheTestVideo();
+    await visit("/?sections=1-2%3AOne&hide_sections=1");
     await clickTab("YouTube link");
     await fillIn('input[name="link"]', "https://youtu.be/dQw4w9WgXcQ");
     await click('button[type="submit"]');
 
-    assert.deepEqual(queryParams(), { youtube_video_id: "dQw4w9WgXcQ" });
+    assert.deepEqual(queryParams(), { youtube_video_id: "dQw4w9WgXcQ", hide_sections: "1" });
   });
 
   test("a YouTube link goes in the URL, and a new video clears the loop", async function (assert) {
