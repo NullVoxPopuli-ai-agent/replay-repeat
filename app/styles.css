@@ -450,6 +450,62 @@ body:has(.replay[data-theatre]) {
   }
 }
 
+.sections {
+  display: grid;
+  gap: var(--gap-3);
+  padding: var(--padding-4) calc(var(--padding-4) * 1.5);
+  border-radius: var(--radius);
+
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: color-mix(in oklab, var(--color-text) 75%, transparent);
+  }
+}
+
+.sections__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--gap-2);
+}
+
+.sections__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.sections__name {
+  font-weight: 600;
+}
+
+.sections__range {
+  margin-inline-start: var(--gap-2);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.sections svg {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+}
+
 .shortcuts {
   display: grid;
   gap: var(--gap-4);
@@ -811,6 +867,10 @@ kbd {
 
   .welcome {
     padding: var(--padding-3);
+  }
+
+  .sections {
+    padding: var(--padding-3) var(--padding-2);
   }
 
   .shortcuts {

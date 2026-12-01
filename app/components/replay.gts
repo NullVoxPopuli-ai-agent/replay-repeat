@@ -10,6 +10,7 @@ import { Button, RangeSlider, ToggleButton } from "nvp.ui";
 
 import { History } from "#utils/history.ts";
 import { formatSeconds, PARAMS, secondsOf } from "#utils/params.ts";
+import { formatSections, parseSections } from "#utils/sections.ts";
 import { formatTime } from "#utils/time.ts";
 import FlipHorizontal from "~icons/mdi/flip-horizontal";
 import Fullscreen from "~icons/mdi/fullscreen";
@@ -26,12 +27,14 @@ import VolumeHigh from "~icons/mdi/volume-high";
 import VolumeOff from "~icons/mdi/volume-off";
 
 import { Scrub } from "./scrub.gts";
+import { Sections } from "./sections.gts";
 import { Shortcuts } from "./shortcuts.gts";
 import { VideoFile } from "./video-file.gts";
 import { YouTubeVideo } from "./video-youtube.gts";
 
 import type UrlStateService from "#services/url-state.ts";
 import type { Player } from "#utils/player.ts";
+import type { Section } from "#utils/sections.ts";
 import type { Source } from "#utils/source.ts";
 
 interface Signature {
@@ -478,6 +481,54 @@ export class Replay extends Component<Signature> {
 
   resetMarkers = () => {
     this.moveMarkers({ start: 0, end: undefined });
+  };
+
+  get sections() {
+    return parseSections(this.urlState.param(PARAMS.sections));
+  }
+
+  writeSections(sections: Section[]) {
+    this.urlState.update({ [PARAMS.sections]: formatSections(sections) });
+  }
+
+  /**
+   * An empty name gets the next number, as the placeholder shows.
+   */
+  saveSection = (name: string) => {
+    const { sections } = this;
+
+    this.writeSections(
+      sections.concat([
+        {
+          name: name.trim() || `Section ${sections.length + 1}`,
+          start: this.loopStart,
+          end: this.loopEnd,
+        },
+      ]),
+    );
+  };
+
+  /**
+   * The markers move to the section as one undo step, and the video goes to its start.
+   */
+  useSection = (section: Section) => {
+    this.moveMarkers({ start: section.start, end: section.end });
+    this.seek(section.start);
+  };
+
+  /**
+   * The list comes from the URL again on each read, so the section is found by its value.
+   */
+  removeSection = (section: Section) => {
+    const { sections } = this;
+    const index = sections.findIndex(
+      (other) =>
+        other.name === section.name && other.start === section.start && other.end === section.end,
+    );
+
+    if (index === -1) return;
+
+    this.writeSections(sections.filter((_, at) => at !== index));
   };
 
   tick = () => {
@@ -934,6 +985,14 @@ export class Replay extends Component<Signature> {
       {{/if}}
 
       {{#if this.player}}
+        <Sections
+          @sections={{this.sections}}
+          @start={{this.loopStart}}
+          @end={{this.loopEnd}}
+          @onSave={{this.saveSection}}
+          @onUse={{this.useSection}}
+          @onRemove={{this.removeSection}}
+        />
         <Shortcuts />
       {{/if}}
     </section>

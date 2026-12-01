@@ -588,6 +588,62 @@ module("Application | replay", function (hooks) {
     assert.dom("[data-test-rate]").hasText("1×");
   });
 
+  test("the loop saves as a section, and a click on it loops it again", async function (assert) {
+    await loadTheTestVideo();
+    await visit("/?loop_start=2&loop_end=4");
+    await fillIn('[data-test-sections] input[name="name"]', "Chorus");
+    await click("[data-test-save-section]");
+
+    await fillIn('[aria-label="Loop end"]', "7");
+    await fillIn('[aria-label="Loop start"]', "5");
+    await click("[data-test-save-section]");
+
+    assert.deepEqual(queryParams(), {
+      loop_start: "5",
+      loop_end: "7",
+      sections: "2-4:Chorus,5-7:Section 2",
+    });
+    assert.dom('[data-test-sections] input[name="name"]').hasValue("", "the name field empties");
+    assert.dom('[data-test-section="Section 2"]').hasAria("current", "true");
+    assert.dom('[data-test-section="Chorus"]').hasText("Chorus 0:02.0 to 0:04.0");
+    assert.dom('[data-test-section="Chorus"]').doesNotHaveAria("current");
+
+    await seekTo(8, "0:08.0");
+    await click('[data-test-section="Chorus"]');
+
+    assert.dom('[aria-label="Loop start"]').hasValue("2");
+    assert.dom('[aria-label="Loop end"]').hasValue("4");
+    assert.dom("[data-test-now]").hasText("0:02.0", "the video goes to the section start");
+    assert.dom('[data-test-section="Chorus"]').hasAria("current", "true");
+    assert.strictEqual(queryParams()["loop_start"], "2");
+
+    await click("[data-test-undo]");
+    assert.dom('[aria-label="Loop start"]').hasValue("5", "a click on a section is one undo step");
+  });
+
+  test("a section can be removed", async function (assert) {
+    await loadTheTestVideo();
+    await visit("/?sections=1-2%3AOne%2C3-4%3ATwo");
+    assert.dom("[data-test-section]").exists({ count: 2 });
+
+    await click('[data-test-remove-section="One"]');
+    assert.deepEqual(queryParams(), { sections: "3-4:Two" });
+
+    await click('[data-test-remove-section="Two"]');
+    assert.deepEqual(queryParams(), {}, "no sections leave the URL");
+    assert.dom("[data-test-section]").doesNotExist();
+  });
+
+  test("a new video clears the sections", async function (assert) {
+    await loadTheTestVideo();
+    await visit("/?sections=1-2%3AOne");
+    await clickTab("YouTube link");
+    await fillIn('input[name="link"]', "https://youtu.be/dQw4w9WgXcQ");
+    await click('button[type="submit"]');
+
+    assert.deepEqual(queryParams(), { youtube_video_id: "dQw4w9WgXcQ" });
+  });
+
   test("a YouTube link goes in the URL, and a new video clears the loop", async function (assert) {
     await loadTheTestVideo();
     await visit("/?loop_start=2&loop=1&speed=1.5");

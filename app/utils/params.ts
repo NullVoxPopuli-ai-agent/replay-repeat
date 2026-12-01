@@ -14,16 +14,18 @@ export const PARAMS = {
   loop: "loop",
   speed: "speed",
   mirror: "mirror",
+  sections: "sections",
 } as const;
 
 /**
- * A new video clears its loop and markers: they belong to the old video.
+ * A new video clears its loop, markers, and sections: they belong to the old video.
  * The speed and the mirror stay, because they are about the person, not the video.
  */
 export const NEW_VIDEO: QueryParams = {
   [PARAMS.loopStart]: null,
   [PARAMS.loopEnd]: null,
   [PARAMS.loop]: null,
+  [PARAMS.sections]: null,
 };
 
 /**
