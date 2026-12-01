@@ -1,18 +1,38 @@
 import { LinkTo } from "@ember/routing";
 
 import { PARAMS } from "#utils/params.ts";
+import { formatSections } from "#utils/sections.ts";
 
 import type { TOC } from "@ember/component/template-only";
+import type { Section } from "#utils/sections.ts";
 
 /**
- * The Mama Stew jazz routine, with its loop and speed already set.
+ * The parts of the Mama Stew jazz routine, to practice one at a time.
+ */
+const SAMPLE_SECTIONS: Section[] = [
+  { name: "Intro", start: 0, end: 11.4, speed: 1 },
+  { name: "Kicks", start: 10.2, end: 22.7, speed: 1 },
+  { name: "Mambo Step", start: 22.1, end: 30.4, speed: 1 },
+  { name: "Squat Charleston", start: 29.5, end: 36.5, speed: 1 },
+  { name: "Boogy Backs & Forwards", start: 33.2, end: 45.9, speed: 1 },
+  { name: "Rocking and Turns", start: 44.3, end: 52.5, speed: 1 },
+  { name: "Fall off the logs", start: 51.7, end: 60.1, speed: 1 },
+  { name: "Exit", start: 57.6, end: 60.6, speed: 1 },
+  { name: "Full Routine, both angles, slower", start: 74.8, end: 135.8, speed: 1 },
+  { name: "Full Routine, both angles, normal speed", start: 74.8, end: 135.8, speed: 1.25 },
+];
+
+/**
+ * The Mama Stew jazz routine, with its loop, speed, and sections already set.
+ * The loop is on the last section.
  */
 const SAMPLE = {
   [PARAMS.youtube]: "DSxqCKv28xo",
-  [PARAMS.loopStart]: "77.6",
-  [PARAMS.loopEnd]: "134.2",
+  [PARAMS.loopStart]: "74.8",
+  [PARAMS.loopEnd]: "135.8",
   [PARAMS.loop]: "1",
   [PARAMS.speed]: "1.25",
+  [PARAMS.sections]: formatSections(SAMPLE_SECTIONS),
 };
 
 /**
