@@ -240,6 +240,28 @@ body:has(.replay[data-theatre]) {
   }
 }
 
+/**
+ * On a tall screen, such as a phone held upright, the controls cover most of the video,
+ * and the space under the video is empty. So the controls go there, and stay.
+ */
+@media (aspect-ratio < 4 / 3) {
+  .replay__player[data-overlay] .replay__controls {
+    position: static;
+    padding: var(--padding-3) var(--padding-2);
+    background: #000;
+  }
+
+  .replay__player[data-idle] {
+    cursor: auto;
+
+    .replay__controls,
+    .replay__controls .nvp__button__tooltip {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
 .replay__status {
   display: flex;
   flex-wrap: wrap;
