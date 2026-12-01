@@ -262,6 +262,31 @@ body:has(.replay[data-theatre]) {
   }
 }
 
+/**
+ * On a short screen, such as a phone turned sideways, the controls must stay over the video,
+ * so they get smaller and cover less of it.
+ */
+@media (height < 30rem) and (aspect-ratio >= 4 / 3) {
+  .replay__player[data-overlay] {
+    .replay__controls {
+      gap: var(--gap);
+      padding: var(--padding-2) var(--padding-4);
+      font-size: 0.8rem;
+    }
+
+    .replay__buttons {
+      gap: var(--gap-2);
+    }
+
+    .nvp__button {
+      --button-padding-y: 0;
+      --button-padding-x: var(--padding-2);
+
+      font-size: inherit;
+    }
+  }
+}
+
 .replay__status {
   display: flex;
   flex-wrap: wrap;
