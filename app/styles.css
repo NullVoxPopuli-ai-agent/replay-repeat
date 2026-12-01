@@ -20,6 +20,40 @@
   display: flex;
   align-items: center;
   gap: var(--gap-4);
+
+  /**
+   * The toggle sizes itself from its container, with an aspect ratio
+   * and percent heights. On iOS that made it fill half the screen.
+   */
+  .nvp__site-theme-toggle label {
+    flex: none;
+    width: 3.5rem;
+    height: 1.75rem;
+    aspect-ratio: auto;
+  }
+
+  .nvp__site-theme-toggle svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (width < 40rem) {
+  .layout {
+    padding: var(--padding-2);
+  }
+
+  .layout__header {
+    gap: var(--gap-2);
+
+    h1 {
+      font-size: 1.5rem;
+    }
+  }
+
+  .layout__header-end {
+    gap: var(--gap-3);
+  }
 }
 
 main {
@@ -37,8 +71,10 @@ main {
   display: grid;
   flex: 1;
   gap: var(--gap);
+  min-width: 0;
 
   input {
+    min-width: 0;
     padding: var(--padding-1) var(--padding-2);
     font: inherit;
     line-height: var(--line-height);
@@ -305,6 +341,13 @@ body:has(.replay[data-theatre]) {
   gap: var(--gap-2);
 }
 
+/* Undo, redo, and reset wrap as one */
+.replay__history {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
 /* Stays at the right, also when it wraps under the playback buttons */
 .replay__marker-buttons {
   justify-content: end;
@@ -314,6 +357,50 @@ body:has(.replay[data-theatre]) {
 .replay__rate {
   min-width: 3.5ch;
   text-align: center;
+}
+
+/**
+ * The labels meet at the centers of the thumbs.
+ * The start is never past the end, so the labels never overlap,
+ * also when the thumbs touch.
+ */
+.replay__markers {
+  [data-part="start"] + * > .nvp__range-slider__value {
+    right: 50%;
+  }
+
+  [data-part="end"] + * > .nvp__range-slider__value {
+    left: 50%;
+  }
+}
+
+/**
+ * On a phone, each group of buttons is a row of its own, at the left,
+ * so that a group does not break up over two lines.
+ */
+@media (width < 40rem) {
+  .replay__controls {
+    padding: var(--padding-2);
+  }
+
+  .replay__buttons {
+    display: grid;
+  }
+
+  .replay__playback {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .replay__marker-buttons {
+    justify-content: start;
+    margin-inline-start: 0;
+  }
+
+  .replay__view .replay__volume {
+    flex: 1;
+    min-width: 4rem;
+  }
 }
 
 .shortcuts {
