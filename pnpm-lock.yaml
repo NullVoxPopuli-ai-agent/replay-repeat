@@ -30,8 +30,8 @@ importers:
         specifier: ~7.4.0
         version: 7.4.0(@glimmer/component@2.2.1)
       nvp.ui:
-        specifier: ^0.14.0
-        version: 0.14.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1))
+        specifier: ^0.15.0
+        version: 0.15.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1))
       reactiveweb:
         specifier: ^1.9.4
         version: 1.9.4(@babel/core@7.29.13)(@ember/test-waiters@4.1.2)(@glimmer/component@2.2.1)(@glint/template@1.11.1)
@@ -3796,8 +3796,8 @@ packages:
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
     deprecated: This package is no longer supported.
 
-  nvp.ui@0.14.0:
-    resolution: {integrity: sha512-sWu0OFeP0WPnR9FStYF2Q7MrYJDuT6UbvNtvwxoUiYcl1Jb2fhmb90Awkh2zdKMpd8hWreDUEhAEfjsyYsH11A==}
+  nvp.ui@0.15.0:
+    resolution: {integrity: sha512-CBjMr2tK4H/rKugBXQ6TGsznNpHVJFNyZCjJz+tcp4xFvz61WN9R/YrPkMAfncVimq7iNTJEclAlcRpEemoHeA==}
 
   nwsapi@2.2.28:
     resolution: {integrity: sha512-IlVB7OS7qrOsVYlpnFIkETjMwT9jwvmocJmmM+GZU/PAB3uGi9Ezd7vcWhWBUnSc0ya4ppmQITOyP1ez9gg8cg==}
@@ -9286,7 +9286,7 @@ snapshots:
       gauge: 4.0.4
       set-blocking: 2.0.0
 
-  nvp.ui@0.14.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1)):
+  nvp.ui@0.15.0(@babel/core@7.29.13)(ember-source@7.4.0(@glimmer/component@2.2.1)):
     dependencies:
       '@ember/test-helpers': 5.8.0(@babel/core@7.29.13)
       '@ember/test-waiters': 4.1.2

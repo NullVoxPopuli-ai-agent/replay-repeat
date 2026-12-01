@@ -5,13 +5,12 @@ import { tracked } from "@glimmer/tracking";
 import { service } from "@ember/service";
 
 import { DocumentFileDrop } from "ember-primitives/components/file-drop";
-import { ExternalLink, Shell } from "nvp.ui";
+import { ExternalLink, Shell, StickyFooter } from "nvp.ui";
 import { ThemeToggle } from "nvp.ui/theme-toggle";
 
 import { Replay } from "#components/replay.gts";
 import { SourcePicker } from "#components/source-picker.gts";
 import { Welcome } from "#components/welcome.gts";
-import { StickyFooter } from "#pr-nvp.ui-132/sticky-footer.gts";
 import { NEW_VIDEO, PARAMS } from "#utils/params.ts";
 import { fileSource, isMedia } from "#utils/source.ts";
 import { youTubeIdOf } from "#utils/youtube.ts";
