@@ -849,21 +849,24 @@ export class Replay extends Component<Signature> {
               <div role="group" aria-label="Loop markers" class="replay__marker-buttons">
                 <Button @onClick={{this.markStart}}>Set start here</Button>
                 <Button @onClick={{this.markEnd}}>Set end here</Button>
-                <Button
-                  aria-label="Undo"
-                  @tooltip="Undo a marker move (Ctrl or ⌘ + Z)"
-                  @disabled={{unless this.markers.canUndo "No marker move to undo"}}
-                  @onClick={{this.undo}}
-                  data-test-undo
-                ><Undo aria-hidden="true" /></Button>
-                <Button
-                  aria-label="Redo"
-                  @tooltip="Redo a marker move (Ctrl or ⌘ + Shift + Z)"
-                  @disabled={{unless this.markers.canRedo "No marker move to redo"}}
-                  @onClick={{this.redo}}
-                  data-test-redo
-                ><Redo aria-hidden="true" /></Button>
-                <Button @variant="bare" @onClick={{this.resetMarkers}} data-test-reset>Reset markers</Button>
+                <span class="replay__history">
+                  <Button
+                    aria-label="Undo"
+                    @tooltip="Undo a marker move (Ctrl or ⌘ + Z)"
+                    @disabled={{unless this.markers.canUndo "No marker move to undo"}}
+                    @onClick={{this.undo}}
+                    data-test-undo
+                  ><Undo aria-hidden="true" /></Button>
+                  <Button
+                    aria-label="Redo"
+                    @tooltip="Redo a marker move (Ctrl or ⌘ + Shift + Z)"
+                    @disabled={{unless this.markers.canRedo "No marker move to redo"}}
+                    @onClick={{this.redo}}
+                    data-test-redo
+                  ><Redo aria-hidden="true" /></Button>
+                  <Button @variant="bare" @onClick={{this.resetMarkers}} data-test-reset>Reset
+                    markers</Button>
+                </span>
               </div>
 
               <div role="group" aria-label="View" class="replay__view">
