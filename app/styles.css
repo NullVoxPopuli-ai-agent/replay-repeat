@@ -507,6 +507,48 @@ body:has(.replay[data-theatre]) {
 }
 
 /**
+ * On a wide screen, the sections are beside the player, so a click on one
+ * is near the video. The page is wider, so the video keeps its size.
+ * Theatre mode has the whole width for the video, so the sections go under it.
+ */
+@media (width >= 64rem) {
+  .layout:has(.sections) {
+    max-width: 84rem;
+  }
+
+  .replay:not([data-theatre]):has(.sections) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > .replay__player {
+      grid-column: 1;
+    }
+
+    > .sections {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .sections__form {
+      display: grid;
+    }
+
+    .sections__list {
+      flex-direction: column;
+
+      li > :first-child {
+        flex: 1;
+        justify-content: start;
+      }
+    }
+  }
+}
+
+/**
  * Help, not a control, so it has no card, and more space above it.
  */
 .shortcuts {
