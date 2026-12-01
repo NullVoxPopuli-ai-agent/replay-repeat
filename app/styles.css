@@ -488,9 +488,13 @@ body:has(.replay[data-theatre]) {
   gap: var(--gap-2);
 }
 
+/**
+ * Cards of one width, so the remove buttons line up:
+ * one column in the side panel and on a phone, more under a wide video.
+ */
 .sections__list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: var(--gap-2);
   margin: 0;
   padding: 0;
@@ -499,17 +503,35 @@ body:has(.replay[data-theatre]) {
   li {
     display: flex;
     align-items: center;
+
+    > :first-child {
+      flex: 1;
+    }
+  }
+}
+
+/**
+ * Two lines at the start: the name, then the times.
+ * A long name wraps, and the times stay on one line.
+ */
+.sections__use {
+  text-align: start;
+
+  .nvp__button__text {
+    display: grid;
+    justify-items: start;
   }
 }
 
 .sections__name {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .sections__range {
-  margin-inline-start: var(--gap-2);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   opacity: 0.8;
 }
 
@@ -558,15 +580,6 @@ body:has(.replay[data-theatre]) {
 
     .sections__form {
       display: grid;
-    }
-
-    .sections__list {
-      flex-direction: column;
-
-      li > :first-child {
-        flex: 1;
-        justify-content: start;
-      }
     }
   }
 }

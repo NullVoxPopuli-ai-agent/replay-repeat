@@ -65,6 +65,7 @@ export const Sections: TOC<Signature> = <template>
         {{#each @sections as |section|}}
           <li>
             <Button
+              class="sections__use"
               @variant={{if (isAt section @start @end @speed) "primary"}}
               aria-current={{if (isAt section @start @end @speed) "true"}}
               @onClick={{fn @onUse section}}
