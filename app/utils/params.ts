@@ -29,6 +29,21 @@ export const NEW_VIDEO: QueryParams = {
 };
 
 /**
+ * The speeds that YouTube supports, so files and YouTube have the same steps.
+ */
+export const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+/**
+ * A speed from a param. A speed outside the speeds above is ignored.
+ */
+export function rateOf(value: string | undefined): number | undefined {
+  const rate = Number.parseFloat(value ?? "");
+  const known = RATES.some((slower) => slower <= rate) && RATES.some((faster) => faster >= rate);
+
+  return known ? rate : undefined;
+}
+
+/**
  * Seconds from a param. Anything that is not a time is ignored.
  */
 export function secondsOf(value: string | undefined): number | undefined {

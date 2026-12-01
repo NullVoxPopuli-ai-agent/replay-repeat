@@ -9,7 +9,7 @@ import { castToBoolean } from "ember-primitives/qp";
 import { Button, RangeSlider, ToggleButton } from "nvp.ui";
 
 import { History } from "#utils/history.ts";
-import { formatSeconds, PARAMS, secondsOf } from "#utils/params.ts";
+import { formatSeconds, PARAMS, rateOf, RATES, secondsOf } from "#utils/params.ts";
 import { formatSections, parseSections } from "#utils/sections.ts";
 import { formatTime } from "#utils/time.ts";
 import FlipHorizontal from "~icons/mdi/flip-horizontal";
@@ -47,11 +47,6 @@ interface Signature {
  * Markers move in tenths of a second.
  */
 const STEP = 0.1;
-
-/**
- * The speeds that YouTube supports, so files and YouTube have the same steps.
- */
-const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 interface Markers {
   start: number;
@@ -214,11 +209,7 @@ export class Replay extends Component<Signature> {
   }
 
   get rate() {
-    const rate = Number.parseFloat(this.urlState.param(PARAMS.speed) ?? "");
-
-    const known = RATES.some((slower) => slower <= rate) && RATES.some((faster) => faster >= rate);
-
-    return known ? rate : 1;
+    return rateOf(this.urlState.param(PARAMS.speed)) ?? 1;
   }
 
   writeMarkers(markers: Markers) {
@@ -493,6 +484,7 @@ export class Replay extends Component<Signature> {
 
   /**
    * An empty name gets the next number, as the placeholder shows.
+   * The section keeps the speed too, because a hard part is often practiced slower.
    */
   saveSection = (name: string) => {
     const { sections } = this;
@@ -503,16 +495,19 @@ export class Replay extends Component<Signature> {
           name: name.trim() || `Section ${sections.length + 1}`,
           start: this.loopStart,
           end: this.loopEnd,
+          speed: this.rate,
         },
       ]),
     );
   };
 
   /**
-   * The markers move to the section as one undo step, and the video goes to its start.
+   * The markers move to the section as one undo step, the speed changes to the section's,
+   * and the video goes to the section start.
    */
   useSection = (section: Section) => {
     this.moveMarkers({ start: section.start, end: section.end });
+    this.setRate(section.speed);
     this.seek(section.start);
   };
 
@@ -523,7 +518,10 @@ export class Replay extends Component<Signature> {
     const { sections } = this;
     const index = sections.findIndex(
       (other) =>
-        other.name === section.name && other.start === section.start && other.end === section.end,
+        other.name === section.name &&
+        other.start === section.start &&
+        other.end === section.end &&
+        other.speed === section.speed,
     );
 
     if (index === -1) return;
@@ -989,6 +987,7 @@ export class Replay extends Component<Signature> {
           @sections={{this.sections}}
           @start={{this.loopStart}}
           @end={{this.loopEnd}}
+          @speed={{this.rate}}
           @onSave={{this.saveSection}}
           @onUse={{this.useSection}}
           @onRemove={{this.removeSection}}

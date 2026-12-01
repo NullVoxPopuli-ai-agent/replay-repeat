@@ -13,10 +13,11 @@ interface Signature {
   Args: {
     sections: Section[];
     /**
-     * Where the markers are now, so that the section with the same range shows as current.
+     * The markers and the speed now, so that the section with the same ones shows as current.
      */
     start: number;
     end: number;
+    speed: number;
     onSave: (name: string) => void;
     onUse: (section: Section) => void;
     onRemove: (section: Section) => void;
@@ -33,13 +34,15 @@ function save(onSave: (name: string) => void, event: SubmitEvent) {
   form.reset();
 }
 
-const isAt = (section: Section, start: number, end: number) =>
+const isAt = (section: Section, start: number, end: number, speed: number) =>
   formatSeconds(section.start) === formatSeconds(start) &&
-  formatSeconds(section.end) === formatSeconds(end);
+  formatSeconds(section.end) === formatSeconds(end) &&
+  section.speed === speed;
 
 const nextName = (sections: Section[]) => `Section ${sections.length + 1}`;
 
-const range = (section: Section) => `${formatTime(section.start)} to ${formatTime(section.end)}`;
+const range = (section: Section) =>
+  `${formatTime(section.start)} to ${formatTime(section.end)}, ${section.speed}×`;
 
 export const Sections: TOC<Signature> = <template>
   <section class="sections surface" aria-labelledby="sections-title" data-test-sections>
@@ -58,8 +61,8 @@ export const Sections: TOC<Signature> = <template>
         {{#each @sections as |section|}}
           <li>
             <Button
-              @variant={{if (isAt section @start @end) "primary"}}
-              aria-current={{if (isAt section @start @end) "true"}}
+              @variant={{if (isAt section @start @end @speed) "primary"}}
+              aria-current={{if (isAt section @start @end @speed) "true"}}
               @onClick={{fn @onUse section}}
               data-test-section={{section.name}}
             >
@@ -77,7 +80,8 @@ export const Sections: TOC<Signature> = <template>
         {{/each}}
       </ul>
     {{else}}
-      <p>Save the loop to come back to it later. A click on a section moves the markers to it.</p>
+      <p>Save the loop to come back to it later. A click on a section moves the markers and the
+        speed to it.</p>
     {{/if}}
   </section>
 </template>;

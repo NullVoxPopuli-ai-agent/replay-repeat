@@ -590,22 +590,23 @@ module("Application | replay", function (hooks) {
 
   test("the loop saves as a section, and a click on it loops it again", async function (assert) {
     await loadTheTestVideo();
-    await visit("/?loop_start=2&loop_end=4");
+    await visit("/?loop_start=2&loop_end=4&speed=0.75");
     await fillIn('[data-test-sections] input[name="name"]', "Chorus");
     await click("[data-test-save-section]");
 
     await fillIn('[aria-label="Loop end"]', "7");
     await fillIn('[aria-label="Loop start"]', "5");
+    await click("[data-test-faster]");
     await click("[data-test-save-section]");
 
     assert.deepEqual(queryParams(), {
       loop_start: "5",
       loop_end: "7",
-      sections: "2-4:Chorus,5-7:Section 2",
+      sections: "2-4@0.75:Chorus,5-7:Section 2",
     });
     assert.dom('[data-test-sections] input[name="name"]').hasValue("", "the name field empties");
     assert.dom('[data-test-section="Section 2"]').hasAria("current", "true");
-    assert.dom('[data-test-section="Chorus"]').hasText("Chorus 0:02.0 to 0:04.0");
+    assert.dom('[data-test-section="Chorus"]').hasText("Chorus 0:02.0 to 0:04.0, 0.75×");
     assert.dom('[data-test-section="Chorus"]').doesNotHaveAria("current");
 
     await seekTo(8, "0:08.0");
@@ -614,6 +615,7 @@ module("Application | replay", function (hooks) {
     assert.dom('[aria-label="Loop start"]').hasValue("2");
     assert.dom('[aria-label="Loop end"]').hasValue("4");
     assert.dom("[data-test-now]").hasText("0:02.0", "the video goes to the section start");
+    assert.dom("[data-test-rate]").hasText("0.75×", "the speed changes to the section's");
     assert.dom('[data-test-section="Chorus"]').hasAria("current", "true");
     assert.strictEqual(queryParams()["loop_start"], "2");
 
