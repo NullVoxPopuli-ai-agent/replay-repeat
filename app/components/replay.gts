@@ -9,7 +9,8 @@ import { castToBoolean } from "ember-primitives/qp";
 import { Button, RangeSlider, ToggleButton } from "nvp.ui";
 
 import { History } from "#utils/history.ts";
-import { formatSeconds, PARAMS, secondsOf } from "#utils/params.ts";
+import { formatSeconds, PARAMS, rateOf, RATES, secondsOf } from "#utils/params.ts";
+import { formatSections, parseSections } from "#utils/sections.ts";
 import { formatTime } from "#utils/time.ts";
 import FlipHorizontal from "~icons/mdi/flip-horizontal";
 import Fullscreen from "~icons/mdi/fullscreen";
@@ -26,12 +27,14 @@ import VolumeHigh from "~icons/mdi/volume-high";
 import VolumeOff from "~icons/mdi/volume-off";
 
 import { Scrub } from "./scrub.gts";
+import { Sections } from "./sections.gts";
 import { Shortcuts } from "./shortcuts.gts";
 import { VideoFile } from "./video-file.gts";
 import { YouTubeVideo } from "./video-youtube.gts";
 
 import type UrlStateService from "#services/url-state.ts";
 import type { Player } from "#utils/player.ts";
+import type { Section } from "#utils/sections.ts";
 import type { Source } from "#utils/source.ts";
 
 interface Signature {
@@ -44,11 +47,6 @@ interface Signature {
  * Markers move in tenths of a second.
  */
 const STEP = 0.1;
-
-/**
- * The speeds that YouTube supports, so files and YouTube have the same steps.
- */
-const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 interface Markers {
   start: number;
@@ -211,11 +209,7 @@ export class Replay extends Component<Signature> {
   }
 
   get rate() {
-    const rate = Number.parseFloat(this.urlState.param(PARAMS.speed) ?? "");
-
-    const known = RATES.some((slower) => slower <= rate) && RATES.some((faster) => faster >= rate);
-
-    return known ? rate : 1;
+    return rateOf(this.urlState.param(PARAMS.speed)) ?? 1;
   }
 
   writeMarkers(markers: Markers) {
@@ -480,6 +474,72 @@ export class Replay extends Component<Signature> {
     this.moveMarkers({ start: 0, end: undefined });
   };
 
+  get sections() {
+    return parseSections(this.urlState.param(PARAMS.sections));
+  }
+
+  /**
+   * Hidden sections give the video the whole width on a wide screen.
+   */
+  get sectionsHidden() {
+    return castToBoolean(this.urlState.param(PARAMS.hideSections));
+  }
+
+  toggleSections = () => {
+    this.urlState.update({ [PARAMS.hideSections]: this.sectionsHidden ? null : "1" });
+  };
+
+  writeSections(sections: Section[]) {
+    this.urlState.update({ [PARAMS.sections]: formatSections(sections) });
+  }
+
+  /**
+   * An empty name gets the next number, as the placeholder shows.
+   * The section keeps the speed too, because a hard part is often practiced slower.
+   */
+  saveSection = (name: string) => {
+    const { sections } = this;
+
+    this.writeSections(
+      sections.concat([
+        {
+          name: name.trim() || `Section ${sections.length + 1}`,
+          start: this.loopStart,
+          end: this.loopEnd,
+          speed: this.rate,
+        },
+      ]),
+    );
+  };
+
+  /**
+   * The markers move to the section as one undo step, the speed changes to the section's,
+   * and the video goes to the section start.
+   */
+  useSection = (section: Section) => {
+    this.moveMarkers({ start: section.start, end: section.end });
+    this.setRate(section.speed);
+    this.seek(section.start);
+  };
+
+  /**
+   * The list comes from the URL again on each read, so the section is found by its value.
+   */
+  removeSection = (section: Section) => {
+    const { sections } = this;
+    const index = sections.findIndex(
+      (other) =>
+        other.name === section.name &&
+        other.start === section.start &&
+        other.end === section.end &&
+        other.speed === section.speed,
+    );
+
+    if (index === -1) return;
+
+    this.writeSections(sections.filter((_, at) => at !== index));
+  };
+
   tick = () => {
     const { player } = this;
 
@@ -725,216 +785,241 @@ export class Replay extends Component<Signature> {
       data-test-replay
       {{this.connect}}
     >
-      <div
-        class="replay__player"
-        data-overlay={{this.overlay}}
-        data-idle={{this.idle}}
-        data-test-player
-        {{this.playerElement}}
-        {{on "pointermove" this.activity}}
-        {{on "pointerdown" this.activity}}
-      >
-        <div class="replay__stage" data-mirrored={{this.mirrored}} data-test-stage>
-          {{#if this.file}}
-            <VideoFile @file={{this.file}} @onReady={{this.ready}} />
-          {{else if this.youTubeId}}
-            <YouTubeVideo @id={{this.youTubeId}} @onReady={{this.ready}} />
-          {{/if}}
+      {{! The player and the keys. On a wide screen, the sections are a column beside them. }}
+      <div class="replay__main">
+        <div
+          class="replay__player"
+          data-overlay={{this.overlay}}
+          data-idle={{this.idle}}
+          data-test-player
+          {{this.playerElement}}
+          {{on "pointermove" this.activity}}
+          {{on "pointerdown" this.activity}}
+        >
+          <div class="replay__stage" data-mirrored={{this.mirrored}} data-test-stage>
+            {{#if this.file}}
+              <VideoFile @file={{this.file}} @onReady={{this.ready}} />
+            {{else if this.youTubeId}}
+              <YouTubeVideo @id={{this.youTubeId}} @onReady={{this.ready}} />
+            {{/if}}
+
+            {{#if this.player}}
+              {{! Over the video, so that pointer moves reach the app, also over YouTube's iframe.
+                The buttons do the same for the keyboard. }}
+              {{! template-lint-disable no-invalid-interactive }}
+              <div
+                class="replay__surface"
+                data-test-surface
+                {{on "click" this.togglePlay}}
+                {{on "dblclick" this.toggleFullscreen}}
+              ></div>
+            {{/if}}
+          </div>
 
           {{#if this.player}}
-            {{! Over the video, so that pointer moves reach the app, also over YouTube's iframe.
-                The buttons do the same for the keyboard. }}
-            {{! template-lint-disable no-invalid-interactive }}
             <div
-              class="replay__surface"
-              data-test-surface
-              {{on "click" this.togglePlay}}
-              {{on "dblclick" this.toggleFullscreen}}
-            ></div>
+              class="replay__controls surface {{if this.overlay 'theme-dark'}}"
+              data-test-controls
+              {{on "pointerenter" this.enterControls}}
+              {{on "pointerleave" this.leaveControls}}
+            >
+              <div class="replay__status">
+                <span class="replay__time" data-test-time>
+                  <span data-test-now>{{formatTime this.now}}</span>
+                  /
+                  <span data-test-duration>{{formatTime this.duration}}</span>
+                </span>
+
+                {{#if this.looping}}
+                  <span class="replay__looping" data-test-looping>
+                    <Repeat aria-hidden="true" />
+                    Looping
+                    {{formatTime this.loopStart}}
+                    to
+                    {{formatTime this.loopEnd}}
+                  </span>
+                {{/if}}
+              </div>
+
+              <RangeSlider
+                class="replay__markers"
+                data-looping={{this.looping}}
+                @label="Loop markers"
+                @startLabel="Loop start"
+                @endLabel="Loop end"
+                @max={{this.duration}}
+                @step={{STEP}}
+                @start={{this.loopStart}}
+                @end={{this.loopEnd}}
+                @onChange={{this.setMarkers}}
+                @onCommit={{this.recordMarkers}}
+                @formatValue={{formatTime}}
+                as |track|
+              >
+                <Scrub @duration={{this.duration}} @onSeek={{this.scrub}} />
+                <span
+                  class="replay__playhead"
+                  style={{playheadStyle (track.position this.now)}}
+                ></span>
+              </RangeSlider>
+
+              <div class="replay__buttons">
+                <div class="replay__playback">
+                  <div role="group" aria-label="Playback">
+                    <Button @variant="primary" @onClick={{this.togglePlay}} data-test-play>
+                      {{if this.paused "Play" "Pause"}}
+                    </Button>
+                    <ToggleButton
+                      @pressed={{this.looping}}
+                      @variant={{if this.looping "primary"}}
+                      @onClick={{this.toggleLoop}}
+                      data-test-loop
+                    >
+                      {{#if this.looping}}
+                        <Repeat aria-hidden="true" />
+                      {{else}}
+                        <RepeatOff aria-hidden="true" />
+                      {{/if}}
+                      Loop
+                    </ToggleButton>
+                  </div>
+
+                  <div role="group" aria-label="Speed" class="replay__speed">
+                    <Button
+                      aria-label="Slower"
+                      @tooltip="Slower (<)"
+                      @disabled={{unless this.canSlowDown "Already the slowest speed"}}
+                      @onClick={{this.slower}}
+                      data-test-slower
+                    ><Minus aria-hidden="true" /></Button>
+                    <span class="replay__rate" data-test-rate>{{formatRate this.rate}}</span>
+                    <Button
+                      aria-label="Faster"
+                      @tooltip="Faster (>)"
+                      @disabled={{unless this.canSpeedUp "Already the fastest speed"}}
+                      @onClick={{this.faster}}
+                      data-test-faster
+                    ><Plus aria-hidden="true" /></Button>
+                  </div>
+
+                  <Button @onClick={{this.toLoopStart}} data-test-to-loop-start>
+                    <:start><SkipPrevious aria-hidden="true" /></:start>
+                    <:default>Go to loop start</:default>
+                  </Button>
+                </div>
+
+                <div role="group" aria-label="Loop markers" class="replay__marker-buttons">
+                  <Button @onClick={{this.markStart}}>Set start here</Button>
+                  <Button @onClick={{this.markEnd}}>Set end here</Button>
+                  <span class="replay__history">
+                    <Button
+                      aria-label="Undo"
+                      @tooltip="Undo a marker move (Ctrl or ⌘ + Z)"
+                      @disabled={{unless this.markers.canUndo "No marker move to undo"}}
+                      @onClick={{this.undo}}
+                      data-test-undo
+                    ><Undo aria-hidden="true" /></Button>
+                    <Button
+                      aria-label="Redo"
+                      @tooltip="Redo a marker move (Ctrl or ⌘ + Shift + Z)"
+                      @disabled={{unless this.markers.canRedo "No marker move to redo"}}
+                      @onClick={{this.redo}}
+                      data-test-redo
+                    ><Redo aria-hidden="true" /></Button>
+                    <Button @variant="bare" @onClick={{this.resetMarkers}} data-test-reset>Reset
+                      markers</Button>
+                  </span>
+                </div>
+
+                <div role="group" aria-label="View" class="replay__view">
+                  <Button
+                    aria-label={{if this.muted "Unmute" "Mute"}}
+                    @tooltip={{if this.muted "Unmute (M)" "Mute (M)"}}
+                    @onClick={{this.toggleMute}}
+                    data-test-mute
+                  >
+                    {{#if this.muted}}
+                      <VolumeOff aria-hidden="true" />
+                    {{else}}
+                      <VolumeHigh aria-hidden="true" />
+                    {{/if}}
+                  </Button>
+                  <input
+                    class="replay__volume"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={{if this.muted 0 this.volume}}
+                    aria-label="Volume"
+                    data-test-volume
+                    {{on "input" this.changeVolume}}
+                  />
+                  <ToggleButton
+                    @pressed={{this.mirrored}}
+                    @onClick={{this.toggleMirror}}
+                    aria-label="Mirror"
+                    @tooltip="Mirror the video left to right (H)"
+                    data-test-mirror
+                  ><FlipHorizontal aria-hidden="true" /></ToggleButton>
+                  <ToggleButton
+                    @pressed={{this.theatre}}
+                    @onClick={{this.toggleTheatre}}
+                    aria-label="Theatre mode"
+                    @tooltip="Theatre mode (T)"
+                    data-test-theatre
+                  ><TheatreIcon aria-hidden="true" /></ToggleButton>
+                  <Button
+                    aria-label={{if this.fullscreen "Exit full screen" "Full screen"}}
+                    @tooltip={{if this.fullscreen "Exit full screen (F)" "Full screen (F)"}}
+                    @onClick={{this.toggleFullscreen}}
+                    data-test-fullscreen
+                  >
+                    {{#if this.fullscreen}}
+                      <FullscreenExit aria-hidden="true" />
+                    {{else}}
+                      <Fullscreen aria-hidden="true" />
+                    {{/if}}
+                  </Button>
+                </div>
+              </div>
+            </div>
           {{/if}}
         </div>
 
-        {{#if this.player}}
-          <div
-            class="replay__controls surface {{if this.overlay 'theme-dark'}}"
-            data-test-controls
-            {{on "pointerenter" this.enterControls}}
-            {{on "pointerleave" this.leaveControls}}
-          >
-            <div class="replay__status">
-              <span class="replay__time" data-test-time>
-                <span data-test-now>{{formatTime this.now}}</span>
-                /
-                <span data-test-duration>{{formatTime this.duration}}</span>
-              </span>
-
-              {{#if this.looping}}
-                <span class="replay__looping" data-test-looping>
-                  <Repeat aria-hidden="true" />
-                  Looping
-                  {{formatTime this.loopStart}}
-                  to
-                  {{formatTime this.loopEnd}}
-                </span>
-              {{/if}}
-            </div>
-
-            <RangeSlider
-              class="replay__markers"
-              data-looping={{this.looping}}
-              @label="Loop markers"
-              @startLabel="Loop start"
-              @endLabel="Loop end"
-              @max={{this.duration}}
-              @step={{STEP}}
-              @start={{this.loopStart}}
-              @end={{this.loopEnd}}
-              @onChange={{this.setMarkers}}
-              @onCommit={{this.recordMarkers}}
-              @formatValue={{formatTime}}
-              as |track|
-            >
-              <Scrub @duration={{this.duration}} @onSeek={{this.scrub}} />
-              <span
-                class="replay__playhead"
-                style={{playheadStyle (track.position this.now)}}
-              ></span>
-            </RangeSlider>
-
-            <div class="replay__buttons">
-              <div class="replay__playback">
-                <div role="group" aria-label="Playback">
-                  <Button @variant="primary" @onClick={{this.togglePlay}} data-test-play>
-                    {{if this.paused "Play" "Pause"}}
-                  </Button>
-                  <ToggleButton
-                    @pressed={{this.looping}}
-                    @variant={{if this.looping "primary"}}
-                    @onClick={{this.toggleLoop}}
-                    data-test-loop
-                  >
-                    {{#if this.looping}}
-                      <Repeat aria-hidden="true" />
-                    {{else}}
-                      <RepeatOff aria-hidden="true" />
-                    {{/if}}
-                    Loop
-                  </ToggleButton>
-                </div>
-
-                <div role="group" aria-label="Speed" class="replay__speed">
-                  <Button
-                    aria-label="Slower"
-                    @tooltip="Slower (<)"
-                    @disabled={{unless this.canSlowDown "Already the slowest speed"}}
-                    @onClick={{this.slower}}
-                    data-test-slower
-                  ><Minus aria-hidden="true" /></Button>
-                  <span class="replay__rate" data-test-rate>{{formatRate this.rate}}</span>
-                  <Button
-                    aria-label="Faster"
-                    @tooltip="Faster (>)"
-                    @disabled={{unless this.canSpeedUp "Already the fastest speed"}}
-                    @onClick={{this.faster}}
-                    data-test-faster
-                  ><Plus aria-hidden="true" /></Button>
-                </div>
-
-                <Button @onClick={{this.toLoopStart}} data-test-to-loop-start>
-                  <:start><SkipPrevious aria-hidden="true" /></:start>
-                  <:default>Go to loop start</:default>
-                </Button>
-              </div>
-
-              <div role="group" aria-label="Loop markers" class="replay__marker-buttons">
-                <Button @onClick={{this.markStart}}>Set start here</Button>
-                <Button @onClick={{this.markEnd}}>Set end here</Button>
-                <span class="replay__history">
-                  <Button
-                    aria-label="Undo"
-                    @tooltip="Undo a marker move (Ctrl or ⌘ + Z)"
-                    @disabled={{unless this.markers.canUndo "No marker move to undo"}}
-                    @onClick={{this.undo}}
-                    data-test-undo
-                  ><Undo aria-hidden="true" /></Button>
-                  <Button
-                    aria-label="Redo"
-                    @tooltip="Redo a marker move (Ctrl or ⌘ + Shift + Z)"
-                    @disabled={{unless this.markers.canRedo "No marker move to redo"}}
-                    @onClick={{this.redo}}
-                    data-test-redo
-                  ><Redo aria-hidden="true" /></Button>
-                  <Button @variant="bare" @onClick={{this.resetMarkers}} data-test-reset>Reset
-                    markers</Button>
-                </span>
-              </div>
-
-              <div role="group" aria-label="View" class="replay__view">
-                <Button
-                  aria-label={{if this.muted "Unmute" "Mute"}}
-                  @tooltip={{if this.muted "Unmute (M)" "Mute (M)"}}
-                  @onClick={{this.toggleMute}}
-                  data-test-mute
-                >
-                  {{#if this.muted}}
-                    <VolumeOff aria-hidden="true" />
-                  {{else}}
-                    <VolumeHigh aria-hidden="true" />
-                  {{/if}}
-                </Button>
-                <input
-                  class="replay__volume"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={{if this.muted 0 this.volume}}
-                  aria-label="Volume"
-                  data-test-volume
-                  {{on "input" this.changeVolume}}
-                />
-                <ToggleButton
-                  @pressed={{this.mirrored}}
-                  @onClick={{this.toggleMirror}}
-                  aria-label="Mirror"
-                  @tooltip="Mirror the video left to right (H)"
-                  data-test-mirror
-                ><FlipHorizontal aria-hidden="true" /></ToggleButton>
-                <ToggleButton
-                  @pressed={{this.theatre}}
-                  @onClick={{this.toggleTheatre}}
-                  aria-label="Theatre mode"
-                  @tooltip="Theatre mode (T)"
-                  data-test-theatre
-                ><TheatreIcon aria-hidden="true" /></ToggleButton>
-                <Button
-                  aria-label={{if this.fullscreen "Exit full screen" "Full screen"}}
-                  @tooltip={{if this.fullscreen "Exit full screen (F)" "Full screen (F)"}}
-                  @onClick={{this.toggleFullscreen}}
-                  data-test-fullscreen
-                >
-                  {{#if this.fullscreen}}
-                    <FullscreenExit aria-hidden="true" />
-                  {{else}}
-                    <Fullscreen aria-hidden="true" />
-                  {{/if}}
-                </Button>
-              </div>
-            </div>
+        {{#if this.showRecenter}}
+          <div class="replay__recenter">
+            <Button @variant="primary" @onClick={{this.recenter}} data-test-recenter>
+              Re-center video
+            </Button>
           </div>
+        {{/if}}
+
+        {{#if this.player}}
+          <Shortcuts />
         {{/if}}
       </div>
 
-      {{#if this.showRecenter}}
-        <div class="replay__recenter">
-          <Button @variant="primary" @onClick={{this.recenter}} data-test-recenter>
-            Re-center video
-          </Button>
-        </div>
-      {{/if}}
-
       {{#if this.player}}
-        <Shortcuts />
+        {{#if this.sectionsHidden}}
+          <div class="replay__show-sections">
+            <Button @onClick={{this.toggleSections}} data-test-show-sections>
+              Show sections
+              {{#if this.sections.length}}({{this.sections.length}}){{/if}}
+            </Button>
+          </div>
+        {{else}}
+          <Sections
+            @sections={{this.sections}}
+            @start={{this.loopStart}}
+            @end={{this.loopEnd}}
+            @speed={{this.rate}}
+            @onSave={{this.saveSection}}
+            @onUse={{this.useSection}}
+            @onRemove={{this.removeSection}}
+            @onHide={{this.toggleSections}}
+          />
+        {{/if}}
       {{/if}}
     </section>
   </template>
