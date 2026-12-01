@@ -101,14 +101,25 @@ async function loadTheTestVideo() {
 module("Application | replay", function (hooks) {
   setupApplicationTest(hooks);
 
-  test("the header links to the source on GitHub", async function (assert) {
+  test("the footer links to the source, the author, and ways to support them", async function (assert) {
     await visit("/");
 
-    assert.dom("[data-test-github]").hasText("GitHub");
+    const links: Record<string, [text: string, href: string]> = {
+      "[data-test-author]": ["NullVoxPopuli", "https://nullvoxpopuli.com"],
+      "[data-test-github]": ["Source on GitHub", "https://github.com/NullVoxPopuli/replay-repeat"],
+      "[data-test-sponsor]": ["Sponsor", "https://github.com/sponsors/NullVoxPopuli"],
+      "[data-test-ko-fi]": ["Ko-fi", "https://ko-fi.com/nullvoxpopuli"],
+      "[data-test-links]": ["More links", "https://nullvoxpopuli.com/page/links"],
+    };
+
+    for (const [selector, [text, href]] of Object.entries(links)) {
+      assert.dom(`footer ${selector}`).hasText(text);
+      assert.dom(selector).hasAttribute("href", href);
+    }
+
     assert
       .dom("[data-test-github]")
-      .hasAttribute("href", "https://github.com/NullVoxPopuli/replay-repeat");
-    assert.dom("[data-test-github]").hasAttribute("target", "_blank");
+      .hasAttribute("target", "_blank", "other sites open in a new tab");
   });
 
   test("with no video, a welcome explains the privacy", async function (assert) {

@@ -13,7 +13,8 @@
     "#components/*": "./app/components/*",
     "#services/*": "./app/services/*",
     "#test-helpers/*": "./tests/helpers/*",
-    "#utils/*": "./app/utils/*"
+    "#utils/*": "./app/utils/*",
+    "#pr-nvp.ui-132/*": "./pr-nvp.ui-132/*"
   },
   "exports": {
     "./tests/*": "./tests/*",

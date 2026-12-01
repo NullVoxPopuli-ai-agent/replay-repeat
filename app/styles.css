@@ -4,6 +4,13 @@
   padding: var(--padding-4);
 }
 
+/**
+ * The footer lines up with the header, inside the padding of the page.
+ */
+.layout__footer {
+  --sticky-footer-max-width: calc(64rem - 2 * var(--padding-4));
+}
+
 .layout__header {
   display: flex;
   align-items: center;
@@ -41,6 +48,10 @@
 @media (width < 40rem) {
   .layout {
     padding: var(--padding-2);
+  }
+
+  .layout__footer {
+    --sticky-footer-padding: var(--padding-4) var(--padding-2);
   }
 
   .layout__header {
