@@ -794,3 +794,35 @@ kbd {
     animation: none;
   }
 }
+
+/**
+ * Less padding on a phone. This comes last, so it wins over the rules above.
+ */
+@media (width < 40rem) {
+  /* The cards line up with the title, at the padding of the page */
+  .layout main {
+    gap: var(--gap-3);
+    padding: 0;
+  }
+
+  main .nvp__tabs .nvp__tabs__tabpanel {
+    padding: var(--padding-2);
+  }
+
+  .welcome {
+    padding: var(--padding-3);
+  }
+
+  .shortcuts {
+    gap: var(--gap-3);
+    padding: var(--padding-3) var(--padding-2);
+
+    dl {
+      gap: var(--gap-2);
+
+      div {
+        padding: var(--padding-2) var(--padding-3);
+      }
+    }
+  }
+}
